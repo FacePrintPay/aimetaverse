@@ -1,12 +1,9 @@
 node_modules/
-__pycache__/
-*.py[cod]
+dist/
+build/
 .env
 .env.*
 .vercel/
-dist/
-build/
-.DS_Store
+__pycache__/
 *.log
-*.forensic
-devc_wire_*.bin
+.DS_Store
