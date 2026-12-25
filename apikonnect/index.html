@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APIKonnect | Ai Metaverse</title>
+<style>
+  :root{--bg:#05070d;--card:rgba(255,255,255,.05);--bd:rgba(255,255,255,.12);--tx:#f1f5f9;--mut:#94a3b8;--acc:#6366f1;--ok:#22c55e;--bad:#ef4444}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at top,#111834,var(--bg) 62%);color:var(--tx);min-height:100vh;padding:1.25rem 1rem 3rem}
+  .wrap{max-width:960px;margin:0 auto;display:grid;gap:1rem}
+  .nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.6rem}
+  .glass{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:1.25rem;backdrop-filter:blur(18px)}
+  h1{font-size:1.45rem;margin-bottom:.3rem} h2{font-size:1rem;margin-bottom:.65rem}
+  p,.mut{color:var(--mut);font-size:.88rem;line-height:1.5}
+  .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.7rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem;margin-top:.7rem}
+  .item{background:rgba(0,0,0,.35);border:1px solid var(--bd);border-radius:12px;padding:.8rem}
+  button,a.btn{cursor:pointer;border:none;border-radius:10px;padding:.52rem .9rem;font-size:.84rem;font-weight:500;background:var(--acc);color:#fff;text-decoration:none;display:inline-block}
+  button.sec,a.btn.sec{background:rgba(255,255,255,.09);border:1px solid var(--bd);color:var(--tx)}
+  input,textarea,select{width:100%;background:rgba(0,0,0,.45);border:1px solid var(--bd);border-radius:10px;padding:.58rem .7rem;color:var(--tx);font-size:.86rem;font-family:inherit;margin-top:.35rem}
+  iframe{width:100%;height:260px;border:1px solid var(--bd);border-radius:12px;background:#fff;margin-top:.7rem}
+  .stage{perspective:900px;display:flex;justify-content:center;padding:1rem}
+  .card3d{width:210px;height:260px;border-radius:18px;border:1px solid rgba(99,102,241,.5);background:linear-gradient(145deg,#0f172a,#1e1b4b);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .12s ease;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  .card3d img{width:100%;height:100%;object-fit:cover}
+  .pill{font-size:.75rem;padding:.22rem .55rem;border-radius:999px;background:rgba(99,102,241,.2);color:#c7d2fe}
+  .log{background:rgba(0,0,0,.5);border:1px solid var(--bd);border-radius:10px;padding:.7rem;font-size:.82rem;max-height:240px;overflow:auto;margin-top:.65rem;white-space:pre-wrap}
+</style></head><body><div class="wrap">
+  <div class="glass nav">
+    <div><a class="btn sec" href="../index.html">← Home</a> <span class="pill" id="top-pill">BitBucks: 0</span></div>
+    <div class="row" style="margin:0">
+      <a class="btn sec" href="../metabox/index.html">Metabox</a>
+      <a class="btn sec" href="../avatar-create/index.html">Digital Twin</a>
+      <a class="btn sec" href="../webstudio/index.html">Studio</a>
+      <a class="btn sec" href="../bitbucks/index.html">Wallet</a>
+    </div>
+  </div>
+  <div class="glass"><h1>APIKonnect</h1><p>Inspect live local API endpoints (8000, 8001, 8002, 8099) and generate SHA-256 verification digests.</p></div>
+  <div class="glass" id="app"></div>
+  <div class="glass mut">Powered by Kre8Tive Koncepts • Local-first browser state (syncs across all Ai Metaverse subpages).</div>
+</div>
+<script>
+const MODE = "dev";
+const PAGE_TITLE = "APIKonnect";
+const S = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const W = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const bb = () => S("aimv_bb", 50);
+const addBB = (n) => { const v = bb() + n; W("aimv_bb", v); document.getElementById("top-pill").textContent = "BitBucks: " + v; };
+document.getElementById("top-pill").textContent = "BitBucks: " + bb();
+const app = document.getElementById("app");
+const sign = (d) => {
+  if (!d) return "Unknown";
+  const [y,m,day] = d.split("-").map(Number);
+  const md = m*100+day;
+  const z = [[120,"Capricorn"],[219,"Aquarius"],[321,"Pisces"],[420,"Aries"],[521,"Taurus"],[621,"Gemini"],[723,"Cancer"],[823,"Leo"],[923,"Virgo"],[1023,"Libra"],[1122,"Scorpio"],[1222,"Sagittarius"],[1231,"Capricorn"]];
+  return (z.find(([c]) => md <= c) || [0,"Capricorn"])[1];
+};
+
+if (MODE === "twin") {
+  const t = S("aimv_twin", {name:"Creator",dob:"1995-07-04",social:""});
+  app.innerHTML = `<div class="grid">
+    <div><label class="mut">Display Name<input id="tn" value="${t.name}"></label>
+    <label class="mut">Birth Date (Horoscope)<input id="td" type="date" value="${t.dob}"></label>
+    <label class="mut">Social Handle / URL<input id="ts" value="${t.social||""}" placeholder="@handle"></label>
+    <label class="mut">Upload Real Photo<input id="tf" type="file" accept="image/*"></label>
+    <div class="row"><button id="saveT">Save Digital Twin (+25 BB)</button><button class="sec" id="camBtn">Start Camera</button></div>
+    <p id="tstat" class="mut" style="margin-top:.5rem">Sign: ${sign(t.dob)}</p></div>
+    <div class="stage"><div class="card3d" id="c3d">${t.photo ? `<img src="${t.photo}">` : `<span class="mut">Upload or capture photo</span>`}</div></div>
+  </div><video id="cv" autoplay playsinline muted style="display:none;width:240px;border-radius:12px;margin-top:.6rem"></video>`;
+  const c3d = document.getElementById("c3d");
+  c3d.parentElement.onmousemove = e => {
+    const r = c3d.getBoundingClientRect();
+    const x = ((e.clientX - r.left)/r.width - .5)*22, y = ((e.clientY - r.top)/r.height - .5)*-22;
+    c3d.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+  };
+  c3d.parentElement.onmouseleave = () => c3d.style.transform = "";
+  let photo = t.photo || "";
+  document.getElementById("tf").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader(); rd.onload = () => { photo = rd.result; c3d.innerHTML = `<img src="${photo}">`; }; rd.readAsDataURL(f);
+  };
+  document.getElementById("camBtn").onclick = async () => {
+    const v = document.getElementById("cv");
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({video:true});
+      v.srcObject = s; v.style.display = "block";
+      document.getElementById("camBtn").textContent = "Snap Frame";
+      document.getElementById("camBtn").onclick = () => {
+        const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext("2d").drawImage(v,0,0); photo = c.toDataURL("image/jpeg",.85);
+        c3d.innerHTML = `<img src="${photo}">`; s.getTracks().forEach(tr=>tr.stop()); v.style.display="none";
+      };
+    } catch (err) { document.getElementById("tstat").textContent = "Camera error: " + err.message; }
+  };
+  document.getElementById("saveT").onclick = () => {
+    const dob = document.getElementById("td").value;
+    W("aimv_twin", {name:document.getElementById("tn").value, dob, sign:sign(dob), social:document.getElementById("ts").value, photo});
+    addBB(25); document.getElementById("tstat").textContent = "Saved! Sign: " + sign(dob);
+  };
+} else if (MODE === "voice") {
+  app.innerHTML = `<p>Record a real 4-second voice sample for your Digital Twin.</p>
+    <div class="row"><button id="recBtn">Record 4s Sample</button><span id="vs" class="mut">Idle</span></div>
+    <audio id="va" controls style="display:none;margin-top:.75rem;width:100%"></audio>`;
+  document.getElementById("recBtn").onclick = async () => {
+    const vs = document.getElementById("vs"), va = document.getElementById("va");
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({audio:true});
+      const mr = new MediaRecorder(st), ch = [];
+      mr.ondataavailable = e => ch.push(e.data);
+      mr.onstop = () => { st.getTracks().forEach(x=>x.stop()); va.src = URL.createObjectURL(new Blob(ch,{type:"audio/webm"})); va.style.display="block"; vs.textContent="Sample ready!"; addBB(15); };
+      mr.start(); vs.textContent = "Recording 4s..."; setTimeout(() => mr.stop(), 4000);
+    } catch (e) { vs.textContent = "Mic error: " + e.message; }
+  };
+} else if (MODE === "chat") {
+  const t = S("aimv_twin", {name:"Creator",sign:"Libra"});
+  const hist = S("aimv_chat", [{who:"Metabox",txt:`Welcome ${t.name} (${t.sign || "Creator"}). Ask about avatars, worlds, tools, or local services.`}]);
+  app.innerHTML = `<div class="log" id="cl"></div><div class="row"><input id="ci" placeholder="Ask Metabox or your Digital Twin..."><button id="cs">Send</button></div>`;
+  const render = () => document.getElementById("cl").innerHTML = hist.map(m => `<div><strong>${m.who}:</strong> ${m.txt}</div>`).join("");
+  render();
+  document.getElementById("cs").onclick = async () => {
+    const q = document.getElementById("ci").value.trim(); if (!q) return;
+    document.getElementById("ci").value = ""; hist.push({who:t.name, txt:q});
+    let reply = "";
+    try {
+      const r = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message:q, twin:t})});
+      const j = await r.json();
+      if (j && j.reply) reply = j.reply;
+    } catch {}
+    if (!reply)
+    if (/avatar|twin|clone|selfie/i.test(q)) reply = "Open Digital Twin (avatar-create/) to snap your photo, calibrate horoscope traits, and activate your twin.";
+    else if (/world|vr|mars|horizon/i.test(q)) reply = "Check Virtual Worlds (worlds/) or Explore Mars (mars/) for WebXR and Meta Horizon portals.";
+    else if (/code|web|app|build/i.test(q)) reply = "Launch AI Web Studio (webstudio/) to write HTML/CSS/JS with a live sandboxed preview.";
+    else if (/status|health|rag|api/i.test(q)) reply = "Live local APIs run on 8000 (VideoCourts), 8001 (FacePrintPay), 8002 (c25-agent), 8003 (Ai Metaverse), and 8099 (rag-hub).";
+    else reply = `[${t.sign||"AI"}] Logged "${q}". Try asking about avatars, worlds, building apps, or local service status.`;
+    hist.push({who:"Metabox", txt:reply}); W("aimv_chat", hist.slice(-30)); render();
+  };
+} else if (MODE === "builder") {
+  const starter = S("aimv_code", `<style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:2rem;text-align:center}h1{color:#818cf8}</style><h1>Hello from ${PAGE_TITLE}</h1><p>Edit this HTML and click Run Preview.</p>`);
+  app.innerHTML = `<textarea id="code" rows="8">${starter.replace(/</g,"&lt;")}</textarea>
+    <div class="row"><button id="run">Run Preview</button><button class="sec" id="dl">Download .html</button></div>
+    <iframe id="pv" sandbox="allow-scripts"></iframe>`;
+  const run = () => { const v = document.getElementById("code").value; W("aimv_code", v); document.getElementById("pv").srcdoc = v; };
+  document.getElementById("run").onclick = run;
+  document.getElementById("dl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([document.getElementById("code").value],{type:"text/html"}));
+    a.download = "aimetaverse-build.html"; a.click();
+  };
+  run();
+} else if (MODE === "prompt") {
+  const saved = S("aimv_prompts", []);
+  app.innerHTML = `<textarea id="pi" rows="3" placeholder="Describe your image, script, lyrics, or campaign..."></textarea>
+    <div class="row"><button id="gen">Generate &amp; Save</button><button class="sec" id="clr">Clear List</button></div>
+    <div class="grid" id="pl"></div>`;
+  const render = () => document.getElementById("pl").innerHTML = saved.map(p => `<div class="item"><strong>${p.t}</strong><p class="mut" style="margin-top:.3rem">${p.out}</p></div>`).join("");
+  render();
+  document.getElementById("gen").onclick = () => {
+    const t = document.getElementById("pi").value.trim(); if (!t) return;
+    const out = `Hook: "${t}" • Style: cinematic spatial lighting • Call to action: Launch inside Ai Metaverse.`;
+    saved.unshift({t, out}); W("aimv_prompts", saved.slice(0,20)); render(); addBB(5);
+  };
+  document.getElementById("clr").onclick = () => { saved.length = 0; W("aimv_prompts", []); render(); };
+} else if (MODE === "crm") {
+  const leads = S("aimv_crm", [{name:"Greensboro Pilot",stage:"Qualified"},{name:"Creator Collective",stage:"Contacted"}]);
+  app.innerHTML = `<div class="row"><input id="ln" placeholder="Lead / Org name"><select id="ls"><option>New</option><option>Contacted</option><option>Qualified</option><option>Closed</option></select><button id="la">Add Lead</button></div>
+    <div class="grid" id="ll"></div>`;
+  const render = () => document.getElementById("ll").innerHTML = leads.map((l,i) => `<div class="item"><strong>${l.name}</strong><div class="mut">${l.stage}</div><button class="sec" style="margin-top:.4rem" onclick="rmL(${i})">Remove</button></div>`).join("");
+  window.rmL = i => { leads.splice(i,1); W("aimv_crm", leads); render(); };
+  document.getElementById("la").onclick = () => {
+    const name = document.getElementById("ln").value.trim(); if (!name) return;
+    leads.unshift({name, stage:document.getElementById("ls").value}); W("aimv_crm", leads); render();
+  };
+  render();
+} else if (MODE === "wallet") {
+  const tx = S("aimv_tx", [{note:"Welcome bonus",amt:50}]);
+  app.innerHTML = `<div class="row"><input id="wn" placeholder="Item or reward note"><input id="wa" type="number" value="15"><button id="wb">Add / Spend (+ or -)</button></div>
+    <div class="log" id="wl"></div>`;
+  const render = () => document.getElementById("wl").innerHTML = tx.map(x => `${x.amt >= 0 ? "+" : ""}${x.amt} BB — ${x.note}`).join("\n");
+  document.getElementById("wb").onclick = () => {
+    const amt = Number(document.getElementById("wa").value || 0);
+    const note = document.getElementById("wn").value.trim() || "Store action";
+    tx.unshift({note, amt}); W("aimv_tx", tx.slice(0,30)); addBB(amt); render();
+  };
+  render();
+} else if (MODE === "edu") {
+  const lessons = ["Intro to Spatial Digital Twins","Prompt Engineering Basics","Building AI Agents","WebXR & Metaverse Worlds","Local-First SHA-256 Verification"];
+  const done = S("aimv_edu", {});
+  app.innerHTML = `<div class="grid" id="el"></div>`;
+  const render = () => document.getElementById("el").innerHTML = lessons.map((l,i) => `<label class="item" style="display:flex;gap:.55rem;align-items:center;cursor:pointer"><input type="checkbox" style="width:auto" ${done[i]?"checked":""} onchange="tgE(${i},this.checked)"><span>${l}</span></label>`).join("");
+  window.tgE = (i,v) => { if (v && !done[i]) addBB(15); done[i]=v; W("aimv_edu", done); render(); };
+  render();
+} else if (MODE === "worlds") {
+  const items = [
+    ["Meta Horizon / WebXR","https://horizon.meta.com/","Social VR & WebXR portal"],
+    ["Spatial","https://www.spatial.io/","Browser-based 3D galleries & worlds"],
+    ["VRChat","https://hello.vrchat.com/","Community avatars & persistent rooms"],
+    ["Somnium Space","https://somniumspace.com/","Persistent VR world"],
+    ["Hiberworld","https://hiberworld.com/","Instant browser worlds & games"],
+    ["Google Cardboard","https://arvr.google.com/cardboard/","Entry VR viewer kit"],
+  ];
+  app.innerHTML = `<input id="wf" placeholder="Filter worlds..."><div class="grid" id="wgrid"></div>`;
+  const render = () => {
+    const q = document.getElementById("wf").value.toLowerCase();
+    document.getElementById("wgrid").innerHTML = items.filter(([n,u,d]) => (n+d).toLowerCase().includes(q)).map(([n,u,d]) => `<div class="item"><strong>${n}</strong><p class="mut" style="margin:.25rem 0">${d}</p><a class="btn sec" href="${u}" target="_blank">Open ↗</a></div>`).join("");
+  };
+  document.getElementById("wf").oninput = render; render();
+} else if (MODE === "dev") {
+  app.innerHTML = `<div class="row"><button id="chk">Check Local Services</button><input id="hi" placeholder="Text to hash (SHA-256)..."><button class="sec" id="hb">Hash</button></div><pre class="log" id="dl">Ready.</pre>`;
+  document.getElementById("chk").onclick = async () => {
+    const out = [];
+    for (const [n,u] of [["rag-hub 8099","http://127.0.0.1:8099/health"],["VideoCourts 8000","http://127.0.0.1:8000/api/health"],["FacePrintPay 8001","http://127.0.0.1:8001/"],["c25-agent 8002","http://127.0.0.1:8002/api/health"],["Ai Metaverse 8003","http://127.0.0.1:8003/"]]) {
+      try { const t0 = performance.now(); await fetch(u,{mode:"no-cors"}); out.push(`OK  ${n} (${Math.round(performance.now()-t0)} ms)`); }
+      catch (e) { out.push(`ERR ${n}: ${e.message}`); }
+    }
+    document.getElementById("dl").textContent = out.join("\n");
+  };
+  document.getElementById("hb").onclick = async () => {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(document.getElementById("hi").value));
+    document.getElementById("dl").textContent = "SHA-256: " + [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  };
+} else if (MODE === "form") {
+  const posts = S("aimv_posts", []);
+  app.innerHTML = `<input id="fn" placeholder="Name or email"><textarea id="fm" rows="3" placeholder="Message or update..."></textarea><div class="row"><button id="fs">Save / Submit</button></div><div class="log" id="fl"></div>`;
+  const render = () => document.getElementById("fl").textContent = posts.map(p => `[${p.ts}] ${p.n}: ${p.m}`).join("\n") || "No entries yet.";
+  document.getElementById("fs").onclick = () => {
+    posts.unshift({ts:new Date().toLocaleString(), n:document.getElementById("fn").value||"User", m:document.getElementById("fm").value});
+    W("aimv_posts", posts.slice(0,25)); render(); addBB(10);
+  };
+  render();
+} else {
+  app.innerHTML = `<p>Every module inside Ai Metaverse runs locally in your browser via shared <code>localStorage</code> state and links back to your Termux services (<code>8000</code>–<code>8003</code>, <code>8099</code>).</p>`;
+}
+</script></body></html>
